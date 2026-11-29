@@ -15,7 +15,7 @@ const COOKIE_OPTIONS = {
   maxAge: 72 * 60 * 60 * 1000, // 3 days in milliseconds
   httpOnly: true,
   sameSite: 'lax',
-  secure: process.env.NODE_ENV === 'production',
+  secure: true,
 };
 
 function sanitizeUser(user) {

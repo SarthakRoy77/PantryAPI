@@ -13,10 +13,18 @@ enum EmployeeType {
     MANAGER = "manager"
 }
 
+model Cart {
+    id Int @id @default(autoincrement())
+    ownerId Int @unique
+    owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+    items String[] @default([])
+    price Int @default(0)
+}
 model User {
     id Int @id @default(autoincrement())
-    name String
+    name String @unique
     password String
+    cart Cart?
     userType UserType @default(USER)
     dateCreatedAt DateTime @default(now())
 }
