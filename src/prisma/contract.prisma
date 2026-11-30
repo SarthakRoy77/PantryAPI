@@ -45,3 +45,5 @@ model FoodItem {
     calories Int 
     dateAddedAt DateTime @default(now())
 }
+
+//We are not having inventory in this project, since this is a PantryAPI for pantries that makes fresh items on the spot 
