@@ -8,7 +8,7 @@ const router = express.Router()
 router.post('/addInCart/:id', verifyToken, requiresLogin, async (req, res) => {
   try {
     const userId = req.user.id; 
-    const id = parseInt(req.params.id);
+    const id = parsePositiveInt(req.params.id);
 
     if (!id || id <= 0) {
       return res.status(400).json({ message: 'Valid foodItemId is required' });
@@ -76,7 +76,7 @@ router.get('/getCart', verifyToken, requiresLogin, async (req, res) => {
 router.delete('/cartItemDelete/:id', verifyToken, requiresLogin, async (req, res) => {
   try {
     const userId = req.user.id
-    const id = req.params.id
+    const id = parsePositiveInt(req.params.id)
 
     if (!userId) {
         return res.status(500).json({message: `Some unreccognized error occured while logging you in `})
