@@ -302,4 +302,27 @@ router.patch('/Employee/:id', verifyToken, requireAdmin, async (req, res) => {
   }
 });
 
+router.delete('/Employee/:id', verifyToken, requireAdmin, async (req, res) => {
+  try {
+    const id = parsePositiveInt(req.params.id);
+    if (!id) {
+      return res.status(400).json({ message: 'ID must be a positive integer' });
+    }
+
+    const employee = await db.orm.public.Employee
+      .where({ id : id })
+      .delete();
+
+    if (!employee) {
+      return res.status(404).json({ message: `Employee with ID ${id} not found` });
+    }
+
+    return res.status(200).json({
+      message: 'Employee deleted successfully',
+    });
+  } catch (error) {
+    return res.status(500).json({ message: `Error in DELETE /Employee/:id: ${error.message}` });
+  }
+});
+
 export default router;

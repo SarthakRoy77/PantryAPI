@@ -7,7 +7,7 @@ import verifyToken from '../Middleware/verifyToken.js';
 import requireAdmin from '../Middleware/requiresAdmin.js';
 
 /** In this project, I am not using controllers - since the project
- * is not so complex, however I would use it in a real world project. **/
+- is not so complex, however I would use it in a real world project. **/
 
 const router = express.Router();
 

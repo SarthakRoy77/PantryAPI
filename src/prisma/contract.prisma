@@ -33,7 +33,7 @@ model Employee {
     id Int @id @default(autoincrement())
     name String
     password String
-    wage Int
+    wage Int //Refers to the wage per hour of the employee
     EmployeeType EmployeeType @default(CHEFS)
     dateHiredAt DateTime @default(now())
 }

@@ -58,6 +58,14 @@ JWT_SECRET_KEY="JWT_SECRET_KEY"
 | `GET` | `/Employee` | Admin | Retrieve all employees (password hashes omitted) |
 | `GET` | `/Employee/by-name/:name` | Admin | Search employees by `name` (case-insensitive partial match) |
 | `PATCH` | `/Employee/:id` | Admin | Update an employee by ID (`name`, `password`, `wage`, `employeeType`) |
+| `DELETE` | `/Employee/:id` | Admin | Delete/Fire an employee by ID |
+
+### Cart Routes
+| Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/addInCart/:id` | Authenticated User | Add a food item by `:id` to the logged-in user's cart |
+| `GET` | `/getCart` | Authenticated User | Retrieve the logged-in user's cart items |
+| `DELETE` | `/cartItemDelete/:id` | Authenticated User | Delete a cart item by `:id` for the logged-in user |
 
 ## Main modules used along with learning links
 

@@ -1,4 +1,4 @@
-import jwt from 'jsonwebtoken'
+import jwt from 'jsonwebtoken';
 
 //Verify Token logic
 const verifyToken = (req, res, next) => {

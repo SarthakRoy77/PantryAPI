@@ -8,7 +8,7 @@ function requireAdmin(req, res, next) {
     }
     return next();
   } catch (error) {
-    return res.status(500).json({message : `Error in Middleware requiresAdmin ${error.message}`})
+    return res.status(500).json({message : `Error in Middleware requiresAdmin ${error.message}`});
   }
 }
 
