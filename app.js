@@ -1,6 +1,6 @@
 import express from 'express';
 import LoginRoutes from './Routes/LoginRoutes.js';
-import AdminRoutes from './Routes/AdminRoutes.js';
+import Food_Employee_Routes from './Routes/Food_Employee.js';
 import UserRoutes from './Routes/UserRoutes.js';
 import 'dotenv/config';
 import cookies from 'cookie-parser';
@@ -15,7 +15,7 @@ app.use(express.urlencoded({ extended: true }));
 
 // Routes
 app.use('/api/v1', LoginRoutes);
-app.use('/api/v1', AdminRoutes);
+app.use('/api/v1', Food_Employee_Routes);
 app.use('/api/v1', UserRoutes);
 
 //Listening to the server

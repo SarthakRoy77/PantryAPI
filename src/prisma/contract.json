@@ -42,6 +42,23 @@
               }
             ]
           },
+          "UNIT": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "BOWL",
+                "value": "bowl"
+              },
+              {
+                "name": "PACK",
+                "value": "pack"
+              },
+              {
+                "name": "UNIT",
+                "value": "unit"
+              }
+            ]
+          },
           "UserType": {
             "codecId": "pg/text@1",
             "members": [
@@ -234,6 +251,13 @@
                   "kind": "scalar"
                 }
               },
+              "lowStockThreshold": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "name": {
                 "nullable": false,
                 "type": {
@@ -246,6 +270,26 @@
                 "type": {
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
+                }
+              },
+              "stockQuantity": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "unit": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "UNIT",
+                  "namespaceId": "public",
+                  "plane": "domain"
                 }
               }
             },
@@ -261,11 +305,20 @@
                 "id": {
                   "column": "id"
                 },
+                "lowStockThreshold": {
+                  "column": "lowStockThreshold"
+                },
                 "name": {
                   "column": "name"
                 },
                 "price": {
                   "column": "price"
+                },
+                "stockQuantity": {
+                  "column": "stockQuantity"
+                },
+                "unit": {
+                  "column": "unit"
                 }
               },
               "namespaceId": "public",
@@ -522,6 +575,13 @@
               "uniques": []
             },
             "FoodItem": {
+              "checks": [
+                {
+                  "expression": "\"unit\" IN ('bowl', 'pack', 'unit')",
+                  "name": "FoodItem_unit_check_e7dc589f",
+                  "prefix": "FoodItem_unit_check"
+                }
+              ],
               "columns": {
                 "calories": {
                   "codecId": "pg/int4@1",
@@ -549,6 +609,15 @@
                   },
                   "nullable": false
                 },
+                "lowStockThreshold": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 2
+                  },
+                  "nullable": false
+                },
                 "name": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -558,6 +627,30 @@
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
+                },
+                "stockQuantity": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 10
+                  },
+                  "nullable": false
+                },
+                "unit": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "unit"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "UNIT",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 }
               },
               "foreignKeys": [],
@@ -650,6 +743,14 @@
                 "manager"
               ]
             },
+            "UNIT": {
+              "kind": "valueSet",
+              "values": [
+                "bowl",
+                "pack",
+                "unit"
+              ]
+            },
             "UserType": {
               "kind": "valueSet",
               "values": [
@@ -663,7 +764,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "43acc4bd9e169f276f2cd38c9a8e8d1c90ad97abe311bd9f54f0b5da097c1bed"
+    "storageHash": "4135e8937bbe7df98944b69f696a367f49e34d9b3bd0abc9adf1580ac32da775"
   },
   "capabilities": {
     "postgres": {

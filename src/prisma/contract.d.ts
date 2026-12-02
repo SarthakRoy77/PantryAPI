@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'43acc4bd9e169f276f2cd38c9a8e8d1c90ad97abe311bd9f54f0b5da097c1bed'>;
+  StorageHashBase<'4135e8937bbe7df98944b69f696a367f49e34d9b3bd0abc9adf1580ac32da775'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -278,6 +278,12 @@ type FieldTypeOverrides = {
           readonly input: 'receptionist' | 'chefs' | 'manager';
         };
       };
+      readonly FoodItem: {
+        readonly unit: {
+          readonly output: 'bowl' | 'pack' | 'unit';
+          readonly input: 'bowl' | 'pack' | 'unit';
+        };
+      };
       readonly User: {
         readonly userType: { readonly output: 'admin' | 'user'; readonly input: 'admin' | 'user' };
       };
@@ -306,6 +312,12 @@ type ColumnTypeOverrides = {
       readonly EmployeeType: {
         readonly output: 'receptionist' | 'chefs' | 'manager';
         readonly input: 'receptionist' | 'chefs' | 'manager';
+      };
+    };
+    readonly FoodItem: {
+      readonly unit: {
+        readonly output: 'bowl' | 'pack' | 'unit';
+        readonly input: 'bowl' | 'pack' | 'unit';
       };
     };
     readonly User: {
@@ -350,8 +362,11 @@ export namespace Models {
     calories: FieldOutputTypes['public']['FoodItem']['calories'];
     dateAddedAt: FieldOutputTypes['public']['FoodItem']['dateAddedAt'];
     id: FieldOutputTypes['public']['FoodItem']['id'];
+    lowStockThreshold: FieldOutputTypes['public']['FoodItem']['lowStockThreshold'];
     name: FieldOutputTypes['public']['FoodItem']['name'];
     price: FieldOutputTypes['public']['FoodItem']['price'];
+    stockQuantity: FieldOutputTypes['public']['FoodItem']['stockQuantity'];
+    unit: FieldOutputTypes['public']['FoodItem']['unit'];
     readonly [RelationKeys]?: never;
   };
   export type public_User = {
@@ -529,6 +544,16 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly lowStockThreshold: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 2>;
+                  };
+                  readonly many: false;
+                };
                 readonly name: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -539,6 +564,26 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly stockQuantity: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 10>;
+                  };
+                  readonly many: false;
+                };
+                readonly unit: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'unit'>;
+                  };
                   readonly many: false;
                 };
               };
@@ -600,6 +645,10 @@ type ContractBase = Omit<
             readonly EmployeeType: {
               readonly kind: 'valueSet';
               readonly values: readonly ['receptionist', 'chefs', 'manager'];
+            };
+            readonly UNIT: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['bowl', 'pack', 'unit'];
             };
             readonly UserType: {
               readonly kind: 'valueSet';
@@ -730,6 +779,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly lowStockThreshold: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly name: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -737,6 +790,14 @@ type ContractBase = Omit<
               readonly price: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly stockQuantity: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly unit: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
             };
             readonly relations: Record<string, never>;
@@ -747,8 +808,11 @@ type ContractBase = Omit<
                 readonly calories: { readonly column: 'calories' };
                 readonly dateAddedAt: { readonly column: 'dateAddedAt' };
                 readonly id: { readonly column: 'id' };
+                readonly lowStockThreshold: { readonly column: 'lowStockThreshold' };
                 readonly name: { readonly column: 'name' };
                 readonly price: { readonly column: 'price' };
+                readonly stockQuantity: { readonly column: 'stockQuantity' };
+                readonly unit: { readonly column: 'unit' };
               };
             };
           };
@@ -812,6 +876,14 @@ type ContractBase = Omit<
               { readonly name: 'MANAGER'; readonly value: 'manager' },
             ];
           };
+          readonly UNIT: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'BOWL'; readonly value: 'bowl' },
+              { readonly name: 'PACK'; readonly value: 'pack' },
+              { readonly name: 'UNIT'; readonly value: 'unit' },
+            ];
+          };
           readonly UserType: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -825,6 +897,11 @@ type ContractBase = Omit<
             { readonly name: 'RECEPTIONIST'; readonly value: 'receptionist' },
             { readonly name: 'CHEFS'; readonly value: 'chefs' },
             { readonly name: 'MANAGER'; readonly value: 'manager' },
+          ];
+          readonly UNIT: readonly [
+            { readonly name: 'BOWL'; readonly value: 'bowl' },
+            { readonly name: 'PACK'; readonly value: 'pack' },
+            { readonly name: 'UNIT'; readonly value: 'unit' },
           ];
           readonly UserType: readonly [
             { readonly name: 'ADMIN'; readonly value: 'admin' },

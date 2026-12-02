@@ -8,6 +8,7 @@ import requireAdmin from '../Middleware/requiresAdmin.js';
 const router = express.Router();
 
 const VALID_EMPLOYEE_TYPES = ['receptionist', 'chefs', 'manager'];
+const VALID_UNIT_TYPES = ['bowl', 'pack', 'unit'];
 
 function sanitizeEmployee(employee) {
   if (!employee || typeof employee !== 'object') return employee;
@@ -31,6 +32,9 @@ router.post('/FoodItem', verifyToken, requireAdmin, async (req, res) => {
     const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
     const price = parsePositiveInt(req.body.price);
     const calories = parseNonNegativeInt(req.body.calories);
+    const stockQuantity = parseNonNegativeInt(req.body.stockQuantity);
+    const lowStockThreshold = parseNonNegativeInt(req.body.lowStockThreshold);
+    const unit = typeof req.body.unit === 'string' ? req.body.unit.trim().toLowerCase() : '';
 
     if (!name) {
       return res.status(400).json({ message: 'Name is required' });
@@ -42,10 +46,25 @@ router.post('/FoodItem', verifyToken, requireAdmin, async (req, res) => {
       return res.status(400).json({ message: 'Calories must be a non-negative integer' });
     }
 
+    if (stockQuantity === null) {
+      return res.status(400).json({ message: 'Stock quantity must be a non-negative integer' });
+    }
+
+    if (lowStockThreshold === null) {
+      return res.status(400).json({ message: 'Low stock threshold must be a non-negative integer' });
+    }
+
+    if (!VALID_UNIT_TYPES.includes(unit) || unit === null) {
+      return res.status(400).json({ message: `Invalid unit. Must be one of: ${VALID_UNIT_TYPES.join(', ')} or must be provided (as a non-empty string)` });
+    }
+
     const foodItem = await db.orm.public.FoodItem.create({
       name,
       price,
       calories,
+      stockQuantity,
+      lowStockThreshold,
+      unit,
     });
 
     return res.status(201).json({ message: 'Food item added successfully', foodItem });
@@ -54,64 +73,44 @@ router.post('/FoodItem', verifyToken, requireAdmin, async (req, res) => {
   }
 });
 
-router.get('/FoodItem', verifyToken, requireAdmin, async (req, res) => {
+router.patch('/FoodItem/:id/stock', verifyToken, requireAdmin, async (req, res) => {
   try {
-    const foodItems = await db.orm.public.FoodItem.all();
+    const id = parsePositiveInt(req.params.id);
+    if (!id) {
+      return res.status(400).json({ message: 'ID must be a positive integer' });
+    }
 
-    return res.status(200).json({
-      message: 'Retrieved all food items successfully',
-      foodItems,
-    });
+    const { stockQuantity } = req.body;
+    const parsedStockQuantity = parseNonNegativeInt(stockQuantity);
+    if (parsedStockQuantity === null) {
+      return res.status(400).json({ message: 'Stock quantity must be a non-negative integer' });
+    }
+
+    const foodItem = await db.orm.public.FoodItem.where({ id }).first();
+    if (!foodItem) {
+      return res.status(404).json({ message: `Food item with ID ${id} not found` });
+    }
+
+    await db.orm.public.FoodItem.where({ id }).update({ stockQuantity: parsedStockQuantity });
+
+    return res.status(200).json({ message: 'Stock quantity updated successfully' });
   } catch (error) {
-    return res.status(500).json({ message: `Error in GET /FoodItem: ${error.message}` });
+    return res.status(500).json({ message: `Error in PATCH /FoodItem/:id/stock: ${error.message}` });
   }
 });
 
-router.get('/FoodItem/by-price/:price', verifyToken, requireAdmin, async (req, res) => {
+router.get('/FoodItem/by-stock', verifyToken, requireAdmin, async (req, res) => {
   try {
-    const price = parsePositiveInt(req.params.price);
-    if (!price) {
-      return res.status(400).json({ message: 'Price must be a positive integer' });
-    }
-
     const foodItems = await db.orm.public.FoodItem
-      .where({ price: { lt: price } })
+      .where((item) => item.stockQuantity.lte(item.lowStockThreshold))
       .all();
-
-    if (foodItems.length === 0) {
-      return res.status(404).json({ message: `No food items found with price less than ₹${price}` });
-    }
 
     return res.status(200).json({
       message: 'Retrieved food items successfully',
       foodItems,
     });
   } catch (error) {
-    return res.status(500).json({ message: `Error in GET /FoodItem/by-price/:price: ${error.message}` });
-  }
-});
-
-router.get('/FoodItem/by-calories/:calories', verifyToken, requireAdmin, async (req, res) => {
-  try {
-    const calories = parseNonNegativeInt(req.params.calories);
-    if (calories === null) {
-      return res.status(400).json({ message: 'Calories must be a non-negative integer' });
-    }
-
-    const foodItems = await db.orm.public.FoodItem
-      .where({ calories: { lt: calories } })
-      .all();
-
-    if (foodItems.length === 0) {
-      return res.status(404).json({ message: `No food items found with calories less than ${calories}` });
-    }
-
-    return res.status(200).json({
-      message: 'Retrieved food items successfully',
-      foodItems,
-    });
-  } catch (error) {
-    return res.status(500).json({ message: `Error in GET /FoodItem/by-calories/:calories: ${error.message}` });
+    return res.status(500).json({ message: `Error in GET /FoodItem/by-stock: ${error.message}` });
   }
 });
 
@@ -123,6 +122,7 @@ router.patch('/FoodItem/:id', verifyToken, requireAdmin, async (req, res) => {
     }
 
     const updates = {};
+
     if (req.body.name !== undefined) {
       const trimmedName = typeof req.body.name === 'string' ? req.body.name.trim() : '';
       if (!trimmedName) {
@@ -130,6 +130,7 @@ router.patch('/FoodItem/:id', verifyToken, requireAdmin, async (req, res) => {
       }
       updates.name = trimmedName;
     }
+
     if (req.body.price !== undefined) {
       const price = parsePositiveInt(req.body.price);
       if (!price) {
@@ -137,6 +138,7 @@ router.patch('/FoodItem/:id', verifyToken, requireAdmin, async (req, res) => {
       }
       updates.price = price;
     }
+
     if (req.body.calories !== undefined) {
       const calories = parseNonNegativeInt(req.body.calories);
       if (calories === null) {
@@ -145,8 +147,36 @@ router.patch('/FoodItem/:id', verifyToken, requireAdmin, async (req, res) => {
       updates.calories = calories;
     }
 
+    if (req.body.stockQuantity !== undefined) {
+      const stockQuantity = parseNonNegativeInt(req.body.stockQuantity);
+      if (stockQuantity === null) {
+        return res.status(400).json({ message: 'Stock quantity must be a non-negative integer' });
+      }
+      updates.stockQuantity = stockQuantity;
+    }
+
+    if (req.body.lowStockThreshold !== undefined) {
+      const lowStockThreshold = parseNonNegativeInt(req.body.lowStockThreshold);
+      if (lowStockThreshold === null) {
+        return res.status(400).json({ message: 'Low stock threshold must be a non-negative integer' });
+      }
+      updates.lowStockThreshold = lowStockThreshold;
+    }
+
+    if (req.body.unit !== undefined) {
+      const normalizedUnit = typeof req.body.unit === 'string' ? req.body.unit.trim().toLowerCase() : '';
+      if (!VALID_UNIT_TYPES.includes(normalizedUnit)) {
+        return res.status(400).json({
+          message: `Invalid unit. Allowed values: ${VALID_UNIT_TYPES.join(', ')}`,
+        });
+      }
+  updates.unit = normalizedUnit;
+    }
+
     if (Object.keys(updates).length === 0) {
-      return res.status(400).json({ message: 'At least one field (name, price, calories) is required' });
+      return res.status(400).json({
+        message: 'At least one field (name, price, calories, stockQuantity, lowStockThreshold, unit) is required',
+      });
     }
 
     const updatedFoodItem = await db.orm.public.FoodItem

@@ -6,6 +6,13 @@ enum UserType {
     USER = "user"
 }
 
+enum UNIT {
+    @@type("pg/text@1")
+    BOWL = "bowl"
+    PACK = "pack"
+    UNIT = "unit"
+}
+
 enum EmployeeType {
     @@type("pg/text@1")
     RECEPTIONIST = "receptionist"
@@ -14,7 +21,7 @@ enum EmployeeType {
 }
 
 model Cart {
-    id Int @id @default(autoincrement())
+    id Int @id @default(autoincrement()) @unique
     ownerId Int @unique
     owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
     items String[] @default([])
@@ -30,7 +37,7 @@ model User {
 }
 
 model Employee {
-    id Int @id @default(autoincrement())
+    id Int @id @default(autoincrement()) @unique
     name String
     password String
     wage Int //Refers to the wage per hour of the employee
@@ -39,11 +46,12 @@ model Employee {
 }
 
 model FoodItem {
-    id Int @id @default(autoincrement())
+    id Int @id @default(autoincrement()) @unique
     name String
     price Int
     calories Int 
+    stockQuantity Int @default(10) //Taking 10 as the default stock quantity for each food item
+    lowStockThreshold Int @default(2) //Taking 2 as the default low stock threshold for each food item
+    unit UNIT @default(UNIT) // Taking UNIT as the default unit for each food item
     dateAddedAt DateTime @default(now())
 }
-
-//We are not having inventory in this project, since this is a PantryAPI for pantries that makes fresh items on the spot 

@@ -41,14 +41,17 @@ JWT_SECRET_KEY="JWT_SECRET_KEY"
 | `GET` | `/users` | Admin | Retrieve all registered users (password hashes omitted) |
 | `DELETE` | `/users/:id` | Admin | Delete a user by ID |
 
-### Food Management Routes
+### Food Management & Catalog Routes
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/FoodItem` | Admin | Add a new food item (`name`, `price`, `calories`) |
-| `GET` | `/FoodItem` | Admin | Retrieve all food items |
+| `POST` | `/FoodItem` | Admin | Add a new food item (`name`, `price`, `calories`, `stockQuantity`, `lowStockThreshold`, `unit`: `bowl`, `pack`, or `unit`) |
+| `GET` | `/FoodItem` | Authenticated User | Retrieve all food items |
+| `GET` | `/FoodItem/:id` | Admin | Retrieve a single food item by ID |
 | `GET` | `/FoodItem/by-price/:price` | Admin | Get food items priced below `:price` |
 | `GET` | `/FoodItem/by-calories/:calories` | Admin | Get food items with calories below `:calories` |
-| `PATCH` | `/FoodItem/:id` | Admin | Update a food item by ID (`name`, `price`, `calories`) |
+| `GET` | `/FoodItem/by-stock` | Admin | Get food items at or below their `lowStockThreshold` (emergency stock level) |
+| `PATCH` | `/FoodItem/:id` | Admin | Update a food item by ID (`name`, `price`, `calories`, `stockQuantity`, `lowStockThreshold`, `unit`) |
+| `PATCH` | `/FoodItem/:id/stock` | Admin | Update only the `stockQuantity` of a food item by ID |
 | `DELETE` | `/FoodItem/:id` | Admin | Delete a food item by ID |
 
 ### Employee Management Routes
@@ -63,7 +66,7 @@ JWT_SECRET_KEY="JWT_SECRET_KEY"
 ### Cart Routes
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/addInCart/:id` | Authenticated User | Add a food item by `:id` to the logged-in user's cart |
+| `POST` | `/addInCart/:id` | Authenticated User | Add a food item by `:id` to the logged-in user's cart (blocked if `stockQuantity <= lowStockThreshold`) |
 | `GET` | `/getCart` | Authenticated User | Retrieve the logged-in user's cart items |
 | `DELETE` | `/cartItemDelete/:id` | Authenticated User | Delete a cart item by `:id` for the logged-in user |
 
