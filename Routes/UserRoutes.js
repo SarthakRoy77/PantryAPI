@@ -28,7 +28,7 @@ router.get('/FoodItem', verifyToken, async (req, res) => {
   }
 });
 
-router.get('/FoodItem/by-price/:price', verifyToken, requireAdmin, async (req, res) => {
+router.get('/FoodItem/by-price/:price', verifyToken, async (req, res) => {
   try {
     const price = parsePositiveInt(req.params.price);
     if (!price) {
@@ -52,7 +52,7 @@ router.get('/FoodItem/by-price/:price', verifyToken, requireAdmin, async (req, r
   }
 });
 
-router.get('/FoodItem/by-calories/:calories', verifyToken, requireAdmin, async (req, res) => {
+router.get('/FoodItem/by-calories/:calories', verifyToken, async (req, res) => {
   try {
     const calories = parseNonNegativeInt(req.params.calories);
     if (calories === null) {
@@ -76,7 +76,7 @@ router.get('/FoodItem/by-calories/:calories', verifyToken, requireAdmin, async (
   }
 });
 
-router.get('/FoodItem/:id', verifyToken, requireAdmin, async (req, res) => {
+router.get('/FoodItem/:id', verifyToken, async (req, res) => {
   try {
     const id = parsePositiveInt(req.params.id);
     if (!id) {
